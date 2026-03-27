@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BSTC सादृश्यता (Analogy) इंटरैक्टिव क्विज़</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .correct {
+            background-color: #10b981 !important; /* Emerald 500 */
+            color: white !important;
+            border-color: #10b981 !important;
+        }
+        .wrong {
+            background-color: #ef4444 !important; /* Red 500 */
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+        .disabled-option {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        #explanation-box {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Header -->
+    <div class="w-full max-w-2xl text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-indigo-700 drop-shadow-sm">BSTC रीजनिंग क्विज़ 🚀</h1>
+        <p class="text-gray-600 mt-2 font-medium">सादृश्यता (Analogy) - PYQ स्पेशल 30 प्रश्न</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
+            <div class="bg-indigo-100 p-4 rounded-full mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">क्या आप तैयार हैं?</h2>
+            <p class="text-gray-600 mb-8 max-w-md">इस क्विज़ में पिछले 10 वर्षों के BSTC और राजस्थान परीक्षाओं के 30 सबसे महत्वपूर्ण सादृश्यता प्रश्न हैं। सही विकल्प चुनें और अपनी तैयारी जांचें!</p>
+            <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-colors text-lg w-full md:w-auto">
+                क्विज़ शुरू करें
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden flex flex-col min-h-[400px]">
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 h-2">
+                <div id="progress-bar" class="bg-indigo-600 h-2 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-grow">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">प्रश्न 1 / 30</span>
+                    <span id="score-counter" class="text-sm font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">स्कोर: 0</span>
+                </div>
+
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-8 leading-relaxed">
+                    प्रश्न यहाँ आएगा
+                </h3>
+
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <!-- Explanation Box (Hidden by default) -->
+                <div id="explanation-box" class="hidden mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <h4 class="font-bold text-blue-800 mb-1">लॉजिक (व्याख्या):</h4>
+                            <p id="explanation-text" class="text-blue-700 text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer / Next Button -->
+            <div class="bg-gray-50 border-t p-4 md:p-6 flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 px-6 rounded-lg transition-colors shadow-md">
+                    अगला प्रश्न ➔
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="hidden p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
+            <div id="result-icon" class="mb-6">
+                <!-- Icon injected by JS based on score -->
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">क्विज़ समाप्त!</h2>
+            <p id="result-message" class="text-lg text-gray-600 mb-6"></p>
+            
+            <div class="bg-gray-100 p-6 rounded-xl w-full max-w-xs mb-8">
+                <p class="text-sm text-gray-500 uppercase tracking-wide font-bold mb-1">आपका कुल स्कोर</p>
+                <p id="final-score" class="text-5xl font-extrabold text-indigo-600"></p>
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-colors text-lg w-full md:w-auto flex justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                फिर से खेलें
+            </button>
+        </div>
+
+    </div>
+    
+    <p class="text-center text-sm text-gray-400 mt-6">Based on previous 10 years PYQs | Designed for Mobile & Web</p>
+
+    <script>
+        const quizData = [
+            // Word Analogy
+            { q: "राजस्थान : जयपुर :: मेघालय : ?", options: ["कोहिमा", "शिलॉन्ग", "आइजोल", "दिसपुर"], ans: 1, exp: "राजस्थान की राजधानी जयपुर है, उसी प्रकार मेघालय की राजधानी शिलॉन्ग है।" },
+            { q: "थर्मामीटर : तापमान :: सिस्मोग्राफ : ?", options: ["आर्द्रता", "वायुदाब", "भूकंप", "रक्तचाप"], ans: 2, exp: "थर्मामीटर से तापमान मापा जाता है, उसी प्रकार सिस्मोग्राफ से भूकंप मापा जाता है।" },
+            { q: "शिक्षक : विद्यालय :: चिकित्सक : ?", options: ["रोगी", "दवा", "चिकित्सालय", "नर्स"], ans: 2, exp: "शिक्षक का कार्यस्थल विद्यालय होता है, और चिकित्सक (Doctor) का कार्यस्थल चिकित्सालय (Hospital) होता है।" },
+            { q: "आंख : मोतियाबिंद :: त्वचा : ?", options: ["पायरिया", "दाद / खाज", "ट्रेकोमा", "रतौंधी"], ans: 1, exp: "मोतियाबिंद आंख की एक बीमारी है, उसी प्रकार दाद/खाज त्वचा (Skin) की बीमारी है।" },
+            { q: "कुत्ता : रेबीज :: मच्छर : ?", options: ["प्लेग", "मलेरिया", "डंक", "मृत्यु"], ans: 1, exp: "कुत्ते के काटने से रेबीज होता है, और मच्छर के काटने से मलेरिया होता है।" },
+            { q: "गैरेज : मोटरकार :: वायुयान : ?", options: ["हवाई अड्डा", "रनवे", "हैंगर", "उड़ान"], ans: 2, exp: "मोटरकार को गैरेज में रखा/सुधारा जाता है, वायुयान (हवाई जहाज) को रखने की जगह को 'हैंगर' (Hangar) कहते हैं।" },
+            { q: "आम : फल :: आलू : ?", options: ["जड़", "तना", "फूल", "बीज"], ans: 1, exp: "आम एक फल है, जबकि आलू पौधे का 'तना' (Stem) होता है।" },
+            { q: "विद्युत धारा : एम्पीयर :: बल : ?", options: ["जूल", "वाट", "न्यूटन", "पास्कल"], ans: 2, exp: "विद्युत धारा को एम्पीयर में मापा जाता है, और बल (Force) का मात्रक न्यूटन है।" },
+            { q: "सचिन तेंदुलकर : क्रिकेट :: सानिया मिर्जा : ?", options: ["बैडमिंटन", "टेनिस", "हॉकी", "शतरंज"], ans: 1, exp: "सचिन तेंदुलकर क्रिकेट के खिलाड़ी हैं, और सानिया मिर्जा टेनिस की प्रसिद्ध खिलाड़ी हैं।" },
+            { q: "कैलेंडर : तिथियाँ :: शब्दकोश : ?", options: ["शब्द", "पुस्तक", "भाषा", "पन्ने"], ans: 0, exp: "जिस प्रकार कैलेंडर में तिथियाँ (Dates) खोजी जाती हैं, उसी प्रकार शब्दकोश (Dictionary) में 'शब्द' खोजे जाते हैं।" },
+            
+            // Number Analogy
+            { q: "6 : 36 :: 9 : ?", options: ["63", "72", "81", "90"], ans: 2, exp: "लॉजिक: n². 6 का वर्ग 36 है, इसलिए 9 का वर्ग 81 होगा।" },
+            { q: "5 : 124 :: 7 : ?", options: ["342", "343", "248", "125"], ans: 0, exp: "लॉजिक: n³ - 1. (5³ - 1 = 125 - 1 = 124), उसी प्रकार (7³ - 1 = 343 - 1 = 342)।" },
+            { q: "4 : 17 :: 7 : ?", options: ["48", "49", "50", "51"], ans: 2, exp: "लॉजिक: n² + 1. (4² + 1 = 16 + 1 = 17), उसी प्रकार (7² + 1 = 49 + 1 = 50)।" },
+            { q: "3 : 27 :: 5 : ?", options: ["25", "125", "250", "625"], ans: 1, exp: "लॉजिक: n³. 3 का घन 27 है, इसलिए 5 का घन 125 होगा।" },
+            { q: "12 : 144 :: 14 : ?", options: ["196", "169", "225", "256"], ans: 0, exp: "लॉजिक: n². 12 का वर्ग 144 है, इसलिए 14 का वर्ग 196 होगा।" },
+            { q: "24 : 60 :: 120 : ?", options: ["160", "220", "300", "210"], ans: 2, exp: "लॉजिक: पहली संख्या को 2.5 से गुणा किया गया है। (24 × 2.5 = 60), इसलिए (120 × 2.5 = 300)। या (n : n²/2+n) लॉजिक भी लगा सकते हैं।" },
+            { q: "6 : 18 :: 4 : ?", options: ["2", "6", "8", "16"], ans: 2, exp: "लॉजिक: n² / 2. (6² / 2 = 36 / 2 = 18), इसलिए (4² / 2 = 16 / 2 = 8)।" },
+            { q: "11 : 121 :: 111 : ?", options: ["1234", "12321", "1111", "12121"], ans: 1, exp: "लॉजिक: n². 11 का वर्ग 121 है। 111 का वर्ग 12321 होता है (Pattern: 1->1, 11->121, 111->12321)।" },
+            { q: "42 : 56 :: 72 : ?", options: ["81", "90", "92", "100"], ans: 1, exp: "लॉजिक: लगातार संख्याओं का गुणा। (6×7=42 : 7×8=56) :: (8×9=72 : 9×10=90)।" },
+            { q: "7 : 56 :: 9 : ?", options: ["63", "81", "90", "99"], ans: 2, exp: "लॉजिक: n × (n+1). (7 × 8 = 56), इसलिए (9 × 10 = 90)।" },
+
+            // Letter Analogy
+            { q: "A : Z :: C : ?", options: ["X", "Y", "W", "V"], ans: 0, exp: "लॉजिक: विपरीत अक्षर (Opposite Letters)। A का उल्टा Z है, तो C का उल्टा X (Crux) होगा।" },
+            { q: "CEG : IKM :: FHJ : ?", options: ["LNP", "KNP", "LMO", "QRS"], ans: 0, exp: "लॉजिक: हर अक्षर में +6 जोड़ा गया है (C+6=I, E+6=K, G+6=M)। उसी तरह F+6=L, H+6=N, J+6=P।" },
+            { q: "AZBY : CXDW :: EVFU : ?", options: ["GTHS", "GHTS", "GSTH", "TGSH"], ans: 0, exp: "लॉजिक: लगातार अक्षरों के विपरीत जोड़े। A-Z, B-Y, C-X, D-W, E-V, F-U... अगला जोड़ा G-T और H-S होगा (GTHS)।" },
+            { q: "EGIK : DFHJ :: SUWY : ?", options: ["RTVX", "RVTX", "RTVW", "QSDF"], ans: 0, exp: "लॉजिक: हर अक्षर में से -1 घटाया गया है। S-1=R, U-1=T, W-1=V, Y-1=X।" },
+            { q: "ABCD : ZYXW :: EFGH : ?", options: ["VUTS", "STUV", "VUWS", "XWVU"], ans: 0, exp: "लॉजिक: सीधे विपरीत अक्षर। E का V(Evening), F का U(Fun), G का T(GT Road), H का S(High School)।" },
+            { q: "MAN : PDQ :: WAN : ?", options: ["ZDQ", "YDQ", "ZEQ", "ZCP"], ans: 0, exp: "लॉजिक: हर अक्षर में +3 जोड़ा गया है। W+3=Z, A+3=D, N+3=Q।" },
+            { q: "MUMBAI : LTLAZH :: DELHI : ?", options: ["CDKGH", "CDJGH", "EDMGJ", "CDEGH"], ans: 0, exp: "लॉजिक: हर अक्षर में से -1 घटाया गया है। D-1=C, E-1=D, L-1=K, H-1=G, I-1=H।" },
+            { q: "BORE : 10 :: HOTEL : ?", options: ["12", "15", "18", "30"], ans: 0, exp: "लॉजिक: अक्षरों के क्रमांक का योग ÷ अक्षरों की संख्या। (B2+O15+R18+E5=40, 40÷4=10). HOTEL (8+15+20+5+12=60, 60÷5=12)।" },
+            { q: "E = 5, PEN = 35, तो PAGE = ?", options: ["28", "29", "30", "27"], ans: 1, exp: "लॉजिक: अक्षरों के नंबरों का सीधा योग। P(16) + A(1) + G(7) + E(5) = 29।" },
+            { q: "MOON : 13151514 :: JUPITER : ?", options: ["102116920518", "102115920518", "102116820518", "102116919518"], ans: 0, exp: "लॉजिक: अक्षरों का सीधा क्रमांक (Place Value) लिखा गया है। J=10, U=21, P=16, I=9, T=20, E=5, R=18।" }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+        const els = {
+            questionCounter: document.getElementById('question-counter'),
+            scoreCounter: document.getElementById('score-counter'),
+            progressBar: document.getElementById('progress-bar'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            explanationBox: document.getElementById('explanation-box'),
+            explanationText: document.getElementById('explanation-text'),
+            nextBtn: document.getElementById('next-btn'),
+            finalScore: document.getElementById('final-score'),
+            resultMessage: document.getElementById('result-message'),
+            resultIcon: document.getElementById('result-icon')
+        };
+
+        function startQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            screens.start.classList.add('hidden');
+            screens.result.classList.add('hidden');
+            screens.quiz.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            els.explanationBox.classList.add('hidden');
+            els.nextBtn.classList.add('hidden');
+            
+            const currentQ = quizData[currentQIndex];
+            
+            // Update Headers
+            els.questionCounter.textContent = `प्रश्न ${currentQIndex + 1} / ${quizData.length}`;
+            els.scoreCounter.textContent = `स्कोर: ${score}`;
+            els.progressBar.style.width = `${((currentQIndex) / quizData.length) * 100}%`;
+            
+            // Set Question Text
+            els.questionText.textContent = `${currentQIndex + 1}. ${currentQ.q}`;
+            
+            // Clear and Load Options
+            els.optionsContainer.innerHTML = '';
+            const labels = ['(A)', '(B)', '(C)', '(D)'];
+            
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left bg-white border-2 border-gray-200 text-gray-700 font-medium p-4 rounded-xl hover:bg-indigo-50 hover:border-indigo-300 focus:outline-none flex items-center';
+                btn.innerHTML = `<span class="bg-gray-100 text-gray-600 rounded-lg px-2 py-1 mr-3 text-sm font-bold">${labels[index]}</span> <span>${opt}</span>`;
+                btn.onclick = () => selectOption(index, btn);
+                els.optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+            
+            const currentQ = quizData[currentQIndex];
+            const isCorrect = selectedIndex === currentQ.ans;
+            
+            const allBtns = els.optionsContainer.children;
+            
+            // Disable all and apply styles
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].classList.add('disabled-option');
+                allBtns[i].disabled = true;
+                
+                if (i === currentQ.ans) {
+                    allBtns[i].classList.remove('disabled-option');
+                    allBtns[i].classList.add('correct');
+                    allBtns[i].innerHTML += `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>`;
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+                els.scoreCounter.textContent = `स्कोर: ${score}`;
+            } else {
+                selectedBtn.classList.remove('disabled-option');
+                selectedBtn.classList.add('wrong');
+                selectedBtn.innerHTML += `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>`;
+            }
+
+            // Show explanation and next button
+            els.explanationText.textContent = currentQ.exp;
+            els.explanationBox.classList.remove('hidden');
+            els.nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            screens.quiz.classList.add('hidden');
+            screens.result.classList.remove('hidden');
+            
+            els.finalScore.textContent = `${score} / ${quizData.length}`;
+            
+            let msg = '';
+            let iconHtml = '';
+            const percent = (score / quizData.length) * 100;
+
+            if (percent >= 80) {
+                msg = "शानदार प्रदर्शन! आपका बेसिक बहुत मजबूत है। 🏆";
+                iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-yellow-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>`;
+            } else if (percent >= 50) {
+                msg = "अच्छा प्रयास! थोड़ी और प्रैक्टिस से आप 100% ला सकते हैं। 👍";
+                iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-blue-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>`;
+            } else {
+                msg = "आपको बेसिक्स (वर्ग, घन, वर्णमाला) फिर से दोहराने की जरूरत है। 📚";
+                iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-red-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+            }
+            
+            els.resultMessage.textContent = msg;
+            els.resultIcon.innerHTML = iconHtml;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
